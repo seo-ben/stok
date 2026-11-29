@@ -1,0 +1,50 @@
+name: Déploiement FTP vers /stok
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Build & Deploy FTP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+
+      - name: Installation des dépendances Composer
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Installation Node.js et compilation Vite
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build des assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Envoi vers le serveur FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          server-dir: /stok/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/tests/**
+            .env
+            database/*.sqlite
+            storage/logs/*.log
