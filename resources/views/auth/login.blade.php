@@ -19,7 +19,7 @@
             @csrf
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Adresse e-mail</label>
-                <input type="email" name="email" value="{{ old('email', 'admin@gestionstok.local') }}" required autofocus
+                <input type="email" name="email" value="{{ old('email') }}" required autofocus
                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
             </div>
 
@@ -39,10 +39,6 @@
                 Se connecter
             </button>
         </form>
-
-        <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
-            Compte par défaut : <span class="font-mono text-slate-700">admin@gestionstok.local</span> / <span class="font-mono text-slate-700">password</span>
-        </div>
     </div>
 </body>
 </html>

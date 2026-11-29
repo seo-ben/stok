@@ -13,12 +13,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@gestionstok.local'],
+        $admin = User::updateOrCreate(
+            ['email' => 'stokadmin@cigusta.com'],
             [
                 'name' => 'Administrateur Stock',
                 'role' => 'admin',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('Stok@2026!!'),
             ]
         );
 
