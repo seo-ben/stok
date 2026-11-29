@@ -1,4 +1,4 @@
-name: Déploiement 
+name: Déploiement
 
 on:
   push:
@@ -14,10 +14,10 @@ jobs:
       - name: Récupération du code
         uses: actions/checkout@v4
 
-      - name: Installation PHP 8.4
+      - name: Installation PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.3'
 
       - name: Installation Node.js et compilation Vite
         uses: actions/setup-node@v4
