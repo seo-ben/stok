@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Gestion de Stock') — Glace Royale</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -12,9 +13,7 @@
         <aside class="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
             <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center font-bold text-white shadow-sm">
-                        GS
-                    </div>
+                    <img src="{{ asset('favicon.svg') }}" alt="Logo GestionStock" class="w-9 h-9 rounded-xl shadow-sm shrink-0">
                     <div>
                         <div class="font-bold text-base tracking-tight leading-none">GestionStock</div>
                         <div class="text-xs text-slate-400 mt-1">Module SQLite Autonome</div>
