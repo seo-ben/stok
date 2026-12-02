@@ -7,6 +7,8 @@ use App\Models\PurchaseReceipt;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class StockManagementTest extends TestCase
@@ -137,5 +139,37 @@ class StockManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Lait')
             ->assertSee('Sucre');
+    }
+
+    public function test_user_can_optionally_upload_invoice_image_on_purchase_receipt(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create(['role' => 'admin']);
+        $ing = Ingredient::create([
+            'name' => 'Crème',
+            'unit' => 'L',
+            'quantity' => 0,
+            'min_quantity' => 2,
+            'cost_per_unit' => 2500,
+        ]);
+
+        $file = UploadedFile::fake()->image('facture.jpg');
+
+        $this->actingAs($user)->post(route('purchases.store'), [
+            'purchased_at' => '2026-12-02',
+            'reference' => 'FAC-IMG-01',
+            'invoice_image' => $file,
+            'items' => [
+                ['ingredient_id' => $ing->id, 'quantity' => 4, 'unit_cost' => 2500],
+            ],
+        ])->assertRedirect();
+
+        $receipt = PurchaseReceipt::where('reference', 'FAC-IMG-01')->firstOrFail();
+        $this->assertNotNull($receipt->invoice_image);
+        Storage::disk('public')->assertExists($receipt->invoice_image);
+
+        $this->actingAs($user)
+            ->get(route('purchases.invoice', $receipt))
+            ->assertOk();
     }
 }

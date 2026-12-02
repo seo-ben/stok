@@ -67,6 +67,9 @@
                                 @if ($receipt->reference)
                                     <div class="text-xs font-mono text-slate-400">Réf: {{ $receipt->reference }}</div>
                                 @endif
+                                @if ($receipt->invoice_image)
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-semibold">Facture jointe</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-slate-600">{{ $receipt->purchased_at->format('d/m/Y') }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $receipt->supplier?->name ?? 'Fournisseur non précisé' }}</td>

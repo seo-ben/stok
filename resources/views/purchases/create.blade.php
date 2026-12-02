@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-    <form method="POST" action="{{ route('purchases.store') }}" class="space-y-6">
+    <form method="POST" action="{{ route('purchases.store') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
         {{-- Informations de la facture --}}
@@ -38,10 +38,16 @@
                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
             </div>
 
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Observations</label>
                 <input type="text" name="notes" value="{{ old('notes') }}" placeholder="Mode de paiement, remarques..."
                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Image / PDF de la facture (optionnel)</label>
+                <input type="file" name="invoice_image" accept="image/*,.pdf"
+                       class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm bg-white file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 file:text-xs file:font-semibold">
             </div>
         </div>
 

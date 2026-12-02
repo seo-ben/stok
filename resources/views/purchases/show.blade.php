@@ -39,6 +39,22 @@
         </div>
     @endif
 
+    @if ($receipt->invoice_image)
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-bold text-slate-900">Facture jointe</h2>
+                <a href="{{ route('purchases.invoice', $receipt) }}" target="_blank"
+                   class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                    Ouvrir / Télécharger la facture
+                </a>
+            </div>
+            @if (!str_ends_with(strtolower($receipt->invoice_image), '.pdf'))
+                <img src="{{ route('purchases.invoice', $receipt) }}" alt="Facture bon d'achat #{{ $receipt->id }}"
+                     class="max-h-96 rounded-xl border border-slate-200 object-contain">
+            @endif
+        </div>
+    @endif
+
     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 font-bold text-slate-900">
             Détail des articles réceptionnés

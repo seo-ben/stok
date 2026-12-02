@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/bons-achat/nouveau', [PurchaseReceiptController::class, 'create'])->name('purchases.create');
     Route::post('/bons-achat', [PurchaseReceiptController::class, 'store'])->name('purchases.store');
     Route::get('/bons-achat/{purchase}', [PurchaseReceiptController::class, 'show'])->name('purchases.show');
+    Route::get('/bons-achat/{purchase}/facture', [PurchaseReceiptController::class, 'invoice'])->name('purchases.invoice');
 
     Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');

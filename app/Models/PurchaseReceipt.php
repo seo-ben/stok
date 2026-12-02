@@ -15,6 +15,7 @@ class PurchaseReceipt extends Model
         'purchased_at',
         'total_amount',
         'notes',
+        'invoice_image',
     ];
 
     protected function casts(): array

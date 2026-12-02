@@ -10,6 +10,7 @@ use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PurchaseReceiptController extends Controller
@@ -65,13 +66,18 @@ class PurchaseReceiptController extends Controller
             'reference' => ['nullable', 'string', 'max:100'],
             'purchased_at' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'invoice_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.ingredient_id' => ['required', 'exists:ingredients,id'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
             'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
         ]);
 
-        $receipt = DB::transaction(function () use ($validated, $request) {
+        $invoicePath = $request->hasFile('invoice_image')
+            ? $request->file('invoice_image')->store('invoices', 'public')
+            : null;
+
+        $receipt = DB::transaction(function () use ($validated, $request, $invoicePath) {
             $receipt = PurchaseReceipt::create([
                 'supplier_id' => $validated['supplier_id'] ?? null,
                 'user_id' => $request->user()?->id,
@@ -79,6 +85,7 @@ class PurchaseReceiptController extends Controller
                 'purchased_at' => $validated['purchased_at'],
                 'total_amount' => 0,
                 'notes' => ($validated['notes'] ?? null) ?: null,
+                'invoice_image' => $invoicePath,
             ]);
 
             $totalAmount = 0;
@@ -135,5 +142,12 @@ class PurchaseReceiptController extends Controller
         $purchase->load(['supplier', 'user', 'items.ingredient']);
 
         return view('purchases.show', ['receipt' => $purchase]);
+    }
+
+    public function invoice(PurchaseReceipt $purchase)
+    {
+        abort_unless($purchase->invoice_image && Storage::disk('public')->exists($purchase->invoice_image), 404);
+
+        return Storage::disk('public')->response($purchase->invoice_image);
     }
 }
