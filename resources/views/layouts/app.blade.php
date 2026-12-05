@@ -10,7 +10,7 @@
 <body class="bg-slate-50 text-slate-900 antialiased">
     <div class="min-h-screen flex flex-col md:flex-row">
         {{-- Sidebar --}}
-        <aside class="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
+        <aside class="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
             <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <img src="{{ asset('favicon.svg') }}" alt="Logo GestionStock" class="w-9 h-9 rounded-xl shadow-sm shrink-0">
@@ -62,7 +62,7 @@
 
         {{-- Main content --}}
         <div class="flex-1 flex flex-col min-w-0">
-            <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 class="text-xl font-bold text-slate-900">@yield('header', 'Tableau de bord')</h1>
                     @hasSection('subheader')
