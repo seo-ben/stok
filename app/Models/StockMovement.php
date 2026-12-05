@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToShop;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockMovement extends Model
 {
+    use BelongsToShop;
+
     public const TYPES = [
         'in' => 'Entrée',
         'out' => 'Sortie',
@@ -16,6 +19,7 @@ class StockMovement extends Model
     ];
 
     protected $fillable = [
+        'shop_id',
         'ingredient_id',
         'user_id',
         'type',

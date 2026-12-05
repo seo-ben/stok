@@ -19,7 +19,7 @@
     </style>
 </head>
 <body>
-    <h1>État du Stock — GestionStock</h1>
+    <h1>État du Stock — {{ $shopName ?? 'GestionStock' }}</h1>
     <div class="meta">
         Généré le {{ now()->format('d/m/Y à H:i') }} par {{ $userName }}
     </div>

@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PurchaseReceiptController extends Controller
@@ -61,14 +62,16 @@ class PurchaseReceiptController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $shopId = $request->user()->shop_id;
+
         $validated = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('shop_id', $shopId)],
             'reference' => ['nullable', 'string', 'max:100'],
             'purchased_at' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'invoice_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.ingredient_id' => ['required', 'exists:ingredients,id'],
+            'items.*.ingredient_id' => ['required', Rule::exists('ingredients', 'id')->where('shop_id', $shopId)],
             'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
             'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
         ]);
@@ -146,8 +149,10 @@ class PurchaseReceiptController extends Controller
 
     public function invoice(PurchaseReceipt $purchase)
     {
-        abort_unless($purchase->invoice_image && Storage::disk('public')->exists($purchase->invoice_image), 404);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        abort_unless($purchase->invoice_image && $disk->exists($purchase->invoice_image), 404);
 
-        return Storage::disk('public')->response($purchase->invoice_image);
+        return $disk->response($purchase->invoice_image);
     }
 }

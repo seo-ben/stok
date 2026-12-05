@@ -9,12 +9,6 @@
 </head>
 <body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-        @if ($errors->any())
-            <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
             @csrf
             <div>
@@ -40,5 +34,7 @@
             </button>
         </form>
     </div>
+
+    @include('partials.toasts')
 </body>
 </html>

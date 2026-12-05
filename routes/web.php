@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IngredientController;
+use App\Http\Controllers\PlatformShopController;
 use App\Http\Controllers\PurchaseReceiptController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SupplierController;
@@ -15,7 +16,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
+Route::middleware(['auth', 'active.shop'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/articles', [IngredientController::class, 'index'])->name('ingredients.index');
@@ -39,3 +42,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
     Route::delete('/fournisseurs/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
 });
+
+Route::middleware(['auth', 'super.admin'])
+    ->prefix('plateforme-gestion')
+    ->name('platform.')
+    ->group(function () {
+        Route::get('/', [PlatformShopController::class, 'index'])->name('shops.index');
+        Route::post('/boutiques', [PlatformShopController::class, 'store'])->name('shops.store');
+        Route::put('/boutiques/{shop}', [PlatformShopController::class, 'update'])->name('shops.update');
+        Route::patch('/boutiques/{shop}/toggle', [PlatformShopController::class, 'toggle'])->name('shops.toggle');
+        Route::post('/boutiques/{shop}/utilisateurs', [PlatformShopController::class, 'storeUser'])->name('shops.users.store');
+    });

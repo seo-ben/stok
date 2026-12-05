@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Gestion de Stock') — Glace Royale</title>
+    <title>@yield('title', 'Gestion de Stock') — {{ auth()->user()->shop?->name ?? 'GestionStock' }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -16,7 +16,7 @@
                     <img src="{{ asset('favicon.svg') }}" alt="Logo GestionStock" class="w-9 h-9 rounded-xl shadow-sm shrink-0">
                     <div>
                         <div class="font-bold text-base tracking-tight leading-none">GestionStock</div>
-                        <div class="text-xs text-slate-400 mt-1">Module SQLite Autonome</div>
+                        <div class="text-xs text-slate-400 mt-1 truncate max-w-[150px]">{{ auth()->user()->shop?->name ?? 'Plateforme' }}</div>
                     </div>
                 </div>
             </div>
@@ -75,47 +75,12 @@
             </header>
 
             <main class="flex-1 p-6 space-y-6">
-                @if ($errors->any())
-                    <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm">
-                        <div class="font-semibold mb-1">Erreurs de validation :</div>
-                        <ul class="list-disc list-inside space-y-0.5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 @yield('content')
             </main>
         </div>
     </div>
 
-    @if (session('success'))
-        <div id="toast-success"
-             role="status"
-             class="fixed top-5 right-5 z-50 max-w-sm w-full bg-white border border-emerald-200 shadow-lg rounded-2xl px-4 py-3.5 flex items-start gap-3 transition-all duration-300">
-            <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-xs font-bold">
-                ✓
-            </div>
-            <div class="flex-1 text-sm font-medium text-slate-800">
-                {{ session('success') }}
-            </div>
-            <button type="button" onclick="dismissSuccessToast()"
-                    class="text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer shrink-0">
-                ✕
-            </button>
-        </div>
-        <script>
-            function dismissSuccessToast() {
-                const toast = document.getElementById('toast-success');
-                if (!toast) return;
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }
-            setTimeout(dismissSuccessToast, 4000);
-        </script>
-    @endif
+    @include('partials.toasts')
 
     @stack('scripts')
 </body>

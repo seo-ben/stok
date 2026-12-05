@@ -85,6 +85,7 @@ class StockManagementTest extends TestCase
     public function test_user_can_create_grouped_purchase_receipt_and_update_stock(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($user);
         $supplier = Supplier::create(['name' => 'Grossiste Laitier']);
 
         $ing1 = Ingredient::create([
@@ -145,6 +146,7 @@ class StockManagementTest extends TestCase
     {
         Storage::fake('public');
         $user = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($user);
         $ing = Ingredient::create([
             'name' => 'Crème',
             'unit' => 'L',

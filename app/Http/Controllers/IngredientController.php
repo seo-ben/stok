@@ -8,6 +8,7 @@ use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class IngredientController extends Controller
@@ -58,15 +59,17 @@ class IngredientController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $shopId = $request->user()->shop_id;
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'sku' => ['nullable', 'string', 'max:64', 'unique:ingredients,sku'],
+            'sku' => ['nullable', 'string', 'max:64', Rule::unique('ingredients', 'sku')->where('shop_id', $shopId)],
             'unit' => ['required', 'string', 'max:30'],
             'quantity' => ['nullable', 'numeric', 'min:0'],
             'min_quantity' => ['nullable', 'numeric', 'min:0'],
             'cost_per_unit' => ['nullable', 'numeric', 'min:0'],
             'category' => ['nullable', 'string', 'max:100'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('shop_id', $shopId)],
         ]);
 
         DB::transaction(function () use ($validated, $request) {
@@ -116,14 +119,16 @@ class IngredientController extends Controller
 
     public function update(Request $request, Ingredient $ingredient): RedirectResponse
     {
+        $shopId = $request->user()->shop_id;
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'sku' => ['nullable', 'string', 'max:64', 'unique:ingredients,sku,' . $ingredient->id],
+            'sku' => ['nullable', 'string', 'max:64', Rule::unique('ingredients', 'sku')->where('shop_id', $shopId)->ignore($ingredient->id)],
             'unit' => ['required', 'string', 'max:30'],
             'min_quantity' => ['nullable', 'numeric', 'min:0'],
             'cost_per_unit' => ['nullable', 'numeric', 'min:0'],
             'category' => ['nullable', 'string', 'max:100'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('shop_id', $shopId)],
             'active' => ['nullable', 'boolean'],
         ]);
 

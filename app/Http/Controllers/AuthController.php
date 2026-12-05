@@ -23,6 +23,21 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $user = $request->user();
+
+            if ($user->isSuperAdmin()) {
+                return redirect()->intended(route('platform.shops.index'));
+            }
+
+            if (!$user->shop || !$user->shop->active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()
+                    ->withErrors(['email' => 'Cette boutique est suspendue ou inactive.'])
+                    ->onlyInput('email');
+            }
 
             return redirect()->intended(route('dashboard'));
         }

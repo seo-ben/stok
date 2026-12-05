@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StockMovementController extends Controller
@@ -41,10 +42,11 @@ class StockMovementController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $shopId = $request->user()->shop_id;
         $minQty = $request->input('type') === 'adjustment' ? 0 : 0.001;
 
         $validated = $request->validate([
-            'ingredient_id' => ['required', 'exists:ingredients,id'],
+            'ingredient_id' => ['required', Rule::exists('ingredients', 'id')->where('shop_id', $shopId)],
             'type' => ['required', 'in:in,out,adjustment,waste,return'],
             'quantity' => ['required', 'numeric', "min:{$minQty}"],
             'unit_cost' => ['nullable', 'numeric', 'min:0'],
@@ -101,13 +103,15 @@ class StockMovementController extends Controller
         $totalValue = $ingredients->sum(fn (Ingredient $i) => $i->quantity * $i->cost_per_unit);
         $totalItems = $ingredients->count();
         $userName = $request->user()?->name ?? 'Gestionnaire Stock';
+        $shopName = $request->user()?->shop?->name ?? 'GestionStock';
 
         $pdf = Pdf::loadView('reports.stock-pdf', compact(
             'ingredients',
             'alerts',
             'totalValue',
             'totalItems',
-            'userName'
+            'userName',
+            'shopName'
         ))->setPaper('a4', 'portrait');
 
         return $pdf->download('Rapport_Stock_' . date('Y-m-d') . '.pdf');
